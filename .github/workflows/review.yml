@@ -59,6 +59,7 @@ jobs:
           xcrun simctl boot "${pick%% *}" && xcrun simctl bootstatus "${pick%% *}" -b > /dev/null
           xcrun simctl status_bar "${pick%% *}" override --time "9:41" --batteryState charged --batteryLevel 100 || true
       - name: The review
+        timeout-minutes: 24
         env:
           TEST_RUNNER_REVIEW_PHONE: ${{ secrets.REVIEW_PHONE }}
           TEST_RUNNER_REVIEW_CODE: ${{ secrets.REVIEW_CODE }}
@@ -74,6 +75,7 @@ jobs:
       - name: Small enough for a slow line
         if: always()
         run: |
+          grep -E "Test Case|    t = " "$RUNNER_TEMP/xcode.log" | tail -60 > /tmp/shots/steps.txt || true
           cp ~/Library/Logs/DiagnosticReports/WonderBazar* /tmp/shots/ 2>/dev/null || true
           for f in /tmp/shots/*.png; do sips -Z 1100 -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" > /dev/null && rm "$f"; done
           ls -la /tmp/shots | head -50
