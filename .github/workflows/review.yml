@@ -75,6 +75,8 @@ jobs:
       - name: Small enough for a slow line
         if: always()
         run: |
+          grep -E "^bell " "$RUNNER_TEMP/xcode.log" > /tmp/shots/bell.txt || true
+          timeout 60 xcrun simctl spawn "$UDID" log show --last 25m --style compact --predicate 'eventMessage CONTAINS "WB "' 2>/dev/null | tail -60 | cut -c1-200 > /tmp/shots/applog.txt || true
           grep -E "Test Case|    t = " "$RUNNER_TEMP/xcode.log" | tail -60 > /tmp/shots/steps.txt || true
           cp ~/Library/Logs/DiagnosticReports/WonderBazar* /tmp/shots/ 2>/dev/null || true
           for f in /tmp/shots/*.png; do sips -Z 1100 -s format jpeg -s formatOptions 70 "$f" --out "${f%.png}.jpg" > /dev/null && rm "$f"; done
